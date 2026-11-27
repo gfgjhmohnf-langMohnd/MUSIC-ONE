@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050914">
+<title>VIBE MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#050914;color:white;
+font-family:Arial,sans-serif;padding:22px;
+}
+header{text-align:center;padding:25px 0}
+.logo{font-size:32px;font-weight:bold;color:#168cff}
+.logo span{color:white}
+.subtitle{color:#8794aa}
+h2{font-size:21px}
+.panel{
+background:#101b30;border:1px solid #183c69;
+border-radius:20px;padding:20px;margin-top:20px;
+}
+button{
+background:#087fff;color:white;border:0;
+padding:13px 20px;border-radius:12px;
+font-weight:bold;font-size:15px;cursor:pointer;
+}
+input{display:none}
+.song{padding:13px;border-bottom:1px solid #26344b}
+.song button{padding:8px 13px}
+#progress{width:100%;accent-color:#168cff}
+.controls{display:flex;justify-content:center;gap:15px;margin-top:18px}
+.controls button{font-size:20px}
+footer{text-align:center;color:#71819b;margin-top:35px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">VIBE <span>MUSIC</span></div>
+<p class="subtitle">Your music. Your world.</p>
+</header>
+
+<div class="panel">
+<h2>🎵 مشغل الموسيقى</h2>
+<h3 id="title">اختر أغنية للبدء</h3>
+<p class="subtitle">استمتع بموسيقاك أينما كنت</p>
+<audio id="player"></audio>
+<input type="range" id="progress" value="0" min="0" max="100">
+<div class="controls">
+<button onclick="previous()">⏮</button>
+<button onclick="togglePlay()" id="play">▶</button>
+<button onclick="next()">⏭</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>📂 مكتبتي الموسيقية</h2>
+<label for="files">
+<button>＋ إضافة أغاني من الهاتف</button>
+</label>
+<input type="file" id="files" accept="audio/*" multiple>
+<div id="songs"></div>
+</div>
+
+<footer>VIBE MUSIC © 2026</footer>
+
+<script>
+const player=document.getElementById('player');
+const files=document.getElementById('files');
+const songs=document.getElementById('songs');
+const title=document.getElementById('title');
+const play=document.getElementById('play');
+let playlist=[];
+let current=0;
+
+files.onchange=()=>{
+playlist=[...playlist,...files.files];
+render();
+};
+
+function render(){
+songs.innerHTML='';
+playlist.forEach((song,i)=>{
+let div=document.createElement('div');
+div.className='song';
+let name=document.createElement('span');
+name.textContent=song.name;
+let btn=document.createElement('button');
+btn.textContent='تشغيل';
+btn.onclick=()=>loadSong(i);
+div.append(name,btn);
+songs.appendChild(div);
+});
+}
+
+function loadSong(i){
+current=i;
+player.src=URL.createObjectURL(playlist[i]);
+title.textContent=playlist[i].name;
+player.play();
+play.textContent='Ⅱ';
+}
+
+function togglePlay(){
+if(!player.src)return;
+if(player.paused){
+player.play();play.textContent='Ⅱ';
+}else{
+player.pause();play.textContent='▶';
+}
+}
+
+function next(){
+if(playlist.length)loadSong((current+1)%playlist.length);
+}
+
+function previous(){
+if(playlist.length)loadSong((current-1+playlist.length)%playlist.length);
+}
+
+player.onended=next;
+player.ontimeupdate=()=>{
+if(player.duration){
+document.getElementById('progress').value=
+player.currentTime/player.duration*100;
+}
+};
+
+document.getElementById('progress').oninput=e=>{
+if(player.duration)player.currentTime=e.target.value/100*player.duration;
+};
+</script>
+</body>
+</html>
